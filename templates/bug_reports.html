@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bug Reports - HelpDesk & QA Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body data-theme="light">
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-headset"></i>
+                </div>
+
+                <h2>HelpDesk</h2>
+                <p>QA Tracker</p>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="sidebar-menu">
+                <div class="sidebar-theme">
+
+                    <label for="theme-select">Appearance</label>
+
+                    <select id="theme-select">
+                        <option value="light">Light Mode</option>
+                        <option value="dark">Dark Mode</option>
+                    </select>
+                </div>
+
+                <a href="/">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/tickets">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                    <span>IT Support Tickets</span>
+                </a>
+
+                <a href="/test-cases">
+                    <i class="bi bi-clipboard-check-fill"></i>
+                    <span>Test Cases</span>
+                </a>
+
+                <a href="/bug-reports" class="active">
+                    <i class="bi bi-bug-fill"></i>
+                    <span>Bug Reports</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>IT Management System</p>
+                <small>Portfolio Project</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Bug Reports</h1>
+                    <p>Record and manage software bugs.</p>
+                </div>
+
+            </header>
+
+            <hr class="dashboard-divider">
+            
+            <section class="dashboard-content">
+
+                <!-- Create New Bug Report -->
+                <h2>Report a New Bug</h2>
+
+                <form method="POST" action="/add_bug">
+
+                    <label>Bug Title:</label>
+                    <input type="text" name="title" required>
+
+                    <label>Description:</label>
+                    <textarea name="description" required></textarea>
+
+                    <label>Steps to Reproduce:</label>
+                    <textarea name="steps_to_reproduce" required></textarea>
+
+                    <label>Expected Result:</label>
+                    <textarea name="expected_result" required></textarea>
+
+                    <label>Actual Result:</label>
+                    <textarea name="actual_result" required></textarea>
+
+                    <label>Priority:</label>
+                    <select name="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+
+                    <button type="submit">Submit Bug Report</button>
+
+                </form>
+
+                <hr>
+
+                <!-- Existing Bug Reports -->
+                <h2>Existing Bug Reports</h2>
+
+                {% for bug in bug_reports %}
+
+                    <div class="record-card">
+
+                        <!-- Bug Report Information -->
+                        <div class="record-details">
+
+                            <h3>Bug Report #{{ bug.id }}</h3>
+
+                            <p><strong>Title:</strong> {{ bug.title }}</p>
+
+                            <p><strong>Description:</strong> {{ bug.description }}</p>
+
+                            <p><strong>Steps to Reproduce:</strong> {{ bug.steps_to_reproduce }}</p>
+
+                            <p><strong>Expected Result:</strong> {{ bug.expected_result }}</p>
+
+                            <p><strong>Actual Result:</strong> {{ bug.actual_result }}</p>
+
+                            <p><strong>Priority:</strong> {{ bug.priority }}</p>
+
+                            <p><strong>Status:</strong> {{ bug.status }}</p>
+
+                        </div>
+
+                        <!-- Bug Report Actions -->
+                        <div class="record-actions">
+
+                            <!-- Update Bug Status -->
+                            <form method="POST"
+                                action="/update_bug_status/{{ bug.id }}">
+
+                                <label>Update Status:</label>
+
+                                <select name="status">
+
+                                    <option value="Open"
+                                    {% if bug.status == "Open" %}selected{% endif %}>
+                                        Open
+                                    </option>
+
+                                    <option value="In Progress"
+                                    {% if bug.status == "In Progress" %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="Resolved"
+                                    {% if bug.status == "Resolved" %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                                <button type="submit">Update Status</button>
+
+                            </form>
+
+                            <!-- Edit Bug Report -->
+                            <a href="/edit_bug/{{ bug.id }}" class="record-button">
+                                Edit Bug Report
+                            </a>
+
+                            <!-- Delete Bug Report -->
+                            <form method="POST"
+                                action="/delete_bug/{{ bug.id }}"
+                                onsubmit="return confirm('Are you sure you want to delete this bug report?');">
+
+                                <button type="submit">Delete Bug Report</button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+
+                {% else %}
+
+                    <p>No bug reports available.</p>
+
+                {% endfor %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Theme Switching -->
+    <script>
+        const themeSelect = document.getElementById("theme-select");
+
+        const savedTheme = localStorage.getItem("preferred-theme");
+
+        if (savedTheme) {
+            document.body.setAttribute("data-theme", savedTheme);
+            themeSelect.value = savedTheme;
+        }
+
+        themeSelect.addEventListener("change", function () {
+            const selectedTheme = themeSelect.value;
+
+            document.body.setAttribute("data-theme", selectedTheme);
+
+            localStorage.setItem("preferred-theme", selectedTheme);
+        });
+    </script>
+
+</body>
+</html>

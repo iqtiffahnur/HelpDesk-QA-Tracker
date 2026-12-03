@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IT Support Tickets - HelpDesk & QA Tracker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body data-theme="light">
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-headset"></i>
+                </div>
+
+                <h2>HelpDesk</h2>
+                <p>QA Tracker</p>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="sidebar-menu">
+                <div class="sidebar-theme">
+
+                    <label for="theme-select">Appearance</label>
+
+                    <select id="theme-select">
+                        <option value="light">Light Mode</option>
+                        <option value="dark">Dark Mode</option>
+                    </select>
+
+                </div>
+
+                <a href="/">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="/tickets" class="active">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                    <span>IT Support Tickets</span>
+                </a>
+
+                <a href="/test-cases">
+                    <i class="bi bi-clipboard-check-fill"></i>
+                    <span>Test Cases</span>
+                </a>
+
+                <a href="/bug-reports">
+                    <i class="bi bi-bug-fill"></i>
+                    <span>Bug Reports</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>IT Management System</p>
+                <small>Portfolio Project</small>
+            </div>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h1>IT Support Tickets</h1>
+                    <p>Manage and track IT support requests.</p>
+                </div>
+
+            </header>
+            <hr class="dashboard-divider">
+
+            <section class="dashboard-content">
+
+                <h2>Create New IT Support Ticket</h2>
+
+                <!-- New Ticket Form -->
+                <form method="POST" action="/add_ticket">
+
+                    <label>Issue Title:</label>
+                    <input type="text" name="title" required>
+
+                    <label>Description:</label>
+                    <textarea name="description" required></textarea>
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+                            <label>Category:</label>
+                            <select name="category">
+                                <option value="Hardware">Hardware</option>
+                                <option value="Software">Software</option>
+                                <option value="Network">Network</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Priority:</label>
+                            <select name="priority">
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit">Submit Ticket</button>
+
+                </form>
+
+                <hr>
+
+                <!-- Existing IT Support Tickets -->
+                <h2>Existing IT Support Tickets</h2>
+
+                {% for ticket in tickets %}
+
+                    <div class="record-card">
+
+                        <!-- Ticket Information -->
+                        <div class="record-details">
+
+                            <h3>Ticket #{{ ticket.id }}</h3>
+
+                            <p><strong>Title:</strong> {{ ticket.title }}</p>
+
+                            <p><strong>Description:</strong> {{ ticket.description }}</p>
+
+                            <p><strong>Category:</strong> {{ ticket.category }}</p>
+
+                            <p><strong>Priority:</strong> {{ ticket.priority }}</p>
+
+                            <p><strong>Status:</strong> {{ ticket.status }}</p>
+
+                        </div>
+
+                        <!-- Ticket Actions -->
+                        <div class="record-actions">
+
+                            <!-- Update Ticket Status -->
+                            <form method="POST"
+                                action="/update_status/{{ ticket.id }}">
+
+                                <label>Update Status:</label>
+
+                                <select name="status">
+
+                                    <option value="Open"
+                                    {% if ticket.status == "Open" %}selected{% endif %}>
+                                        Open
+                                    </option>
+
+                                    <option value="In Progress"
+                                    {% if ticket.status == "In Progress" %}selected{% endif %}>
+                                        In Progress
+                                    </option>
+
+                                    <option value="Resolved"
+                                    {% if ticket.status == "Resolved" %}selected{% endif %}>
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                                <button type="submit">Update Status</button>
+
+                            </form>
+
+                            <!-- Edit Ticket -->
+                            <a href="/edit_ticket/{{ ticket.id }}" class="record-button">
+                                Edit Ticket
+                            </a>
+
+                            <!-- Delete Ticket -->
+                            <form method="POST"
+                                action="/delete_ticket/{{ ticket.id }}"
+                                onsubmit="return confirm('Are you sure you want to delete this ticket?');">
+
+                                <button type="submit">Delete Ticket</button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p>No tickets available.</p>
+
+                {% endfor %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Theme Switching -->
+    <script>
+        const themeSelect = document.getElementById("theme-select");
+
+        const savedTheme = localStorage.getItem("preferred-theme");
+
+        if (savedTheme) {
+            document.body.setAttribute("data-theme", savedTheme);
+            themeSelect.value = savedTheme;
+        }
+
+        themeSelect.addEventListener("change", function () {
+            const selectedTheme = themeSelect.value;
+
+            document.body.setAttribute("data-theme", selectedTheme);
+
+            localStorage.setItem("preferred-theme", selectedTheme);
+        });
+    </script>
+
+</body>
+</html>
